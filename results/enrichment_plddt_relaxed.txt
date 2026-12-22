@@ -1,0 +1,7 @@
+strata: 128   cases: 128   controls: 359
+gate: bacterial hit with TM > 0.6 and E < 1e-09
+cases with a gate-level bacterial hit:    29/128
+controls with a gate-level bacterial hit: 75/359
+
+PRIMARY   risk difference = +0.0176   95% CI [-0.0516, +0.0891]   p = 0.6287  (10000 stratified permutations)
+SECONDARY mean best-TM diff = +0.1089   95% CI [+0.0745, +0.1422]   p = 0.0001

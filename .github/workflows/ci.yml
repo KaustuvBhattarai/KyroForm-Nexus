@@ -1,0 +1,22 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.8.1
+        with:
+          manifest-path: pixi.toml
+          cache: true
+      # test_permuted_labels_are_null needs the 515 MB Foldseek output in work/, which is
+      # gitignored, so it SKIPS here and must be run locally. Every other test runs on the
+      # versioned data in data/sets/. See results/README.md.
+      - name: unit tests
+        run: pixi run test
+      - name: figures regenerate from a clean checkout
+        run: make -C figures all

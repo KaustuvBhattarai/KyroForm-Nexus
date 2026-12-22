@@ -1,0 +1,10 @@
+# Reviewed vs unreviewed UniProt entries per genus, transcribed verbatim from the table in
+# RESULT.md ("Reviewed vs unreviewed UniProt entries per genus"). Only reviewed entries are
+# searchable in this screen's database (afdb_swissprot).
+genus	reviewed	unreviewed
+Escherichia	24480	149177
+Bacteroides	1468	210576
+Phocaeicola	272	46367
+Prevotella	15	76251
+Roseburia	2	30723
+Faecalibacterium	1	44371

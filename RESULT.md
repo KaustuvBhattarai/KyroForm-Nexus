@@ -1084,7 +1084,16 @@ Three facts from the paper that change how this control must be read:
 
 **The pre-specified E-value threshold is calibrated for full-length proteins and is unreachable at
 domain scale.** `Q9RUW8` is this project's own positive control; queried as a 118-residue domain it
-fails the gate at E = 3.2e-08, and passes only because the full-length query returns E = 1.6e-18.
+fails the gate at E = 3.2e-08, and passes only because the full-length query returns
+**E = 8.9e-40** — a gap of 32 orders of magnitude between the same pair of proteins at
+full-length and at domain scale.
+
+> **CORRECTED 22 Dec 2026.** This sentence originally gave the full-length figure as E = 1.6e-18.
+> That is `Q8A6W0`'s E-value from the reverse-direction search (gut TROVE query against human
+> Ro60, table at the top of this file), not `Q9RUW8`'s. The correct value is **8.9e-40**, from the
+> positive-control table above. The error strengthens rather than weakens the argument: the
+> full-length/domain gap is 32 orders of magnitude, not 10. The wrong value also reached README.md
+> and was published to GitHub before being caught; it is corrected there too.
 Every bacterial vWA domain in the database clears the TM criterion and none comes within six orders
 of magnitude of the E criterion (best: `P70960`, E = 2.0e-02). The earlier note that threshold
 behaviour here was "an untested guess" is now resolved: the gate does fail a domain-scale match.

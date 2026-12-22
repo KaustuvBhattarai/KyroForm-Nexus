@@ -1,0 +1,7 @@
+strata: 140   cases: 140   controls: 389
+gate: GUT-RESIDENT Bacteria hit with TM > 0.6 and E < 1e-09
+cases with a gate-level bacterial hit:    23/140
+controls with a gate-level bacterial hit: 54/389
+
+PRIMARY   risk difference = +0.0255   95% CI [-0.0285, +0.0825]   p = 0.3847  (10000 stratified permutations)
+SECONDARY mean best-TM diff = +0.0550   95% CI [+0.0200, +0.0888]   p = 0.0025

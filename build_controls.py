@@ -33,7 +33,10 @@ MIN_CONTROLS = 1 if "--relaxed" in sys.argv else 3
 # if well-studied conserved proteins are over-represented in IEDB, excluding them strips
 # conservation out of the controls, which would bias the case-control contrast by itself.
 NO_EXCLUSION = "--no-exclusion" in sys.argv
-OUT_NAME = ("controls_unselected.tsv" if NO_EXCLUSION else "controls_matched.tsv")
+# --relaxed used to write controls_matched.tsv too, silently overwriting the primary
+# control set with the relaxed one.
+OUT_NAME = ("controls_unselected.tsv" if NO_EXCLUSION else
+            "controls_matched_relaxed.tsv" if MIN_CONTROLS == 1 else "controls_matched.tsv")
 
 def primary_compartment(s: str) -> str:
     """First annotated compartment, coarsened. '' when unannotated."""

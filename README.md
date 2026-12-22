@@ -53,7 +53,7 @@ controls, fixed in advance:
 
 | Control | Expected | Result |
 |---|---|---|
-| Human Ro60 → commensal Ro60 ortholog | **must** be recovered | *Deinococcus* `Q9RUW8` at **TM 0.953**, E = 1.6e-18, then expands via Pfam PF05731 to 28 gut-genus members including *B. theta* `Q8A6W0` |
+| Human Ro60 → commensal Ro60 ortholog | **must** be recovered | *Deinococcus* `Q9RUW8` at **TM 0.953**, E = 8.9e-40 (next hit TM 0.25 — a clean cliff), then expands via Pfam PF05731 to 28 gut-genus members including *B. theta* `Q8A6W0` |
 | PDC-E2 lipoyl domain → bacterial ortholog | should be recovered | recovered |
 | Human insulin → unrelated bacterial protein | **must** be missed | missed, TM 0.136 |
 

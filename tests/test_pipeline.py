@@ -25,7 +25,11 @@ def _plddt():
     t = {}
     for name in ("plddt_cases.tsv", "plddt_controls.tsv", "plddt_candidates.tsv",
                  "plddt_unselected.tsv"):
-        p = WORK / name
+        # Prefer the versioned copy: work/local is gitignored, so without this the test
+        # silently sees no data on a clean checkout and in CI.
+        p = SETS / "plddt" / name
+        if not p.exists():
+            p = WORK / name
         if p.exists():
             for r in _tsv(p):
                 t[r["accession"]] = float(r["mean_plddt"])

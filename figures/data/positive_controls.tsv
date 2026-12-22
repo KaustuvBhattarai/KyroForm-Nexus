@@ -1,0 +1,12 @@
+# The pre-specified positive controls, transcribed verbatim from RESULT.md.
+# expected: "recover" = the pipeline must find this; "miss" = it must NOT.
+# NOTE P10515 (PDC-E2) is itself in the SLE case set, so it is a recall check, not an
+# independent control. RESULT.md records this rather than hiding it.
+control	target	organism	tm	evalue	expected	outcome
+Ro60 P10155 -> Q8A6W0	Q8A6W0	B. thetaiotaomicron	0.829	1.6e-18	recover	recovered (rank 1 of 51)
+Ro60 P10155 -> A0A0D0HE00	A0A0D0HE00	Prevotella pectinovora	0.798	1.0e-18	recover	recovered (rank 1 of 51)
+Ro60 P10155 -> A0A5P8E871	A0A5P8E871	Pseudoprevotella muciniphila	0.805	8.5e-17	recover	recovered (rank 1 of 51)
+Ro60 P10155 -> A0A7W6MY93	A0A7W6MY93	Butyricimonas faecihominis	0.756	2.6e-18	recover	recovered (rank 1 of 51)
+PDC-E2 P10515 -> Q9R9N3	Q9R9N3	Sinorhizobium	0.668	2.2e-51	recover	recovered
+Insulin P01308	none	none	0.136	NA	miss	correctly missed
+Ro60 P10155 -> Q9RUW8	Q9RUW8	Deinococcus radiodurans	0.953	8.9e-40	recover	recovered (next hit TM 0.25)

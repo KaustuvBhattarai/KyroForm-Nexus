@@ -12,3 +12,5 @@ data/sets/human_reviewed.tsv
 data/sets/iedb_*.json
 data/btheta.fasta
 *.tar.gz
+__pycache__/
+*.pyc
