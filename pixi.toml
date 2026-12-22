@@ -17,3 +17,15 @@ matplotlib = ">=3.11.2,<4"
 [tasks]
 gate = "./gate.sh"
 test = "python -m unittest discover -s tests -v"
+
+# Protein-language-model work lives in a separate environment so the default one -- which CI
+# installs on every push -- stays small. Use: pixi run -e ml python ...
+[feature.ml.pypi-dependencies]
+torch = "*"
+transformers = "*"
+
+[feature.ml.dependencies]
+python = "3.12.*"
+
+[environments]
+ml = ["ml"]

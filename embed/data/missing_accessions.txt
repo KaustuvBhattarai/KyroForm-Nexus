@@ -1,0 +1,7 @@
+O95766	no entry returned (obsolete/deleted/invalid)
+P01892	no entry returned (obsolete/deleted/invalid)
+P06886-PRO_0000035619	no entry returned (obsolete/deleted/invalid)
+P08107	no entry returned (obsolete/deleted/invalid)
+P62158	no entry returned (obsolete/deleted/invalid)
+P9WQP3-PRO_0000000214	no entry returned (obsolete/deleted/invalid)
+Q6NXR2	no entry returned (obsolete/deleted/invalid)

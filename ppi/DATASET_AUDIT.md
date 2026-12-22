@@ -72,3 +72,68 @@ well studied. Degree is the first baseline in `ppi/eval/`, and it exists to be h
 
 **This finding is itself a result.** Label construction, not model architecture, is what decided the
 original outcome, and it is measurable and reproducible from the committed data.
+
+---
+
+## Degree-matched negatives do not fully remove the degree shortcut (22 Dec 2026)
+
+Built with `ppi/dataset/build_dataset.py`: 4,259 unique positives from the IntAct extraction, with
+negatives sampled to match each positive's endpoint degrees (leave-one-out, so a held-out positive's
+endpoints are matched on their *training* degree).
+
+| Dataset | degree_pos AUROC | separability |
+|---|---|---|
+| Old dataset (for comparison) | 0.378 | **0.622** |
+| Unrestricted, seeds 0/1/2 | 0.412 / 0.415 / 0.422 | 0.588 / 0.585 / 0.578 |
+| Organism-restricted, seeds 0/1/2 | 0.421 / 0.437 / 0.432 | 0.579 / 0.563 / 0.568 |
+
+Better than the old dataset, **but the shortcut is not removed** — the 95% CI on the seed-0 runs,
+[0.387, 0.439] and [0.394, 0.447], excludes 0.5. Setting the matching tolerance to zero did not help
+(0.396). The cold-start split does not fix it either (separability 0.546–0.563).
+
+### Why, and why node sampling cannot fix it
+
+**67% of human proteins and 50% of microbial proteins have exactly one positive edge.** Under an edge
+holdout, a degree-1 protein whose only edge is held out has **training degree 0**. No negative can
+have training degree 0, because every protein in this dataset exists *only* by virtue of a positive
+edge. So "training degree 0" implies "held-out positive", and that is a leak in the dataset's
+construction rather than in the sampler.
+
+This appears to be general: in a sparse interaction dataset whose node universe is defined by the
+positive edges, degree-matched negative sampling cannot close the degree channel under edge holdout.
+The principled fix is to widen the node universe with proteins carrying no recorded interaction, so
+genuine degree-0 nodes exist on both sides — at the cost of importing study bias, since an absence of
+recorded interactions partly reflects how well a protein has been studied.
+
+### What this means for reporting
+
+**The bar is the degree baseline's separability (~0.57), not 0.5.** A model is only interesting here
+insofar as it beats that, and any result reported against a 0.5 null on this data would be
+overstating itself by about 7 points. This is recorded before any model has been trained.
+
+The organism-restricted variant is the one to use: a pooled screen of one organism carries no
+evidence about another, so an unrestricted negative may pair a human protein with a microbe it was
+never tested against — an untested pair, not a negative.
+
+### Negative control for the model pipeline (22 Dec 2026)
+
+Before real features existed, the full training pipeline was run on **random 64-dim node features**
+(organism-restricted dataset, edge split, 200 epochs). This is the ML counterpart of the
+label-permutation null in the structural screen: uninformative inputs must produce an uninformative
+result.
+
+| Model | AUROC | separability |
+|---|---|---|
+| degree_pos | 0.421 | 0.579 (inv) |
+| random | 0.489 | 0.511 |
+| **mlp_ablation** (random features, no graph) | **0.485** | 0.515 |
+| **hgnn** (random features, with graph) | **0.520** | 0.520 |
+
+The no-graph ablation sits at chance, as it must — random features carry nothing. The HGNN reaches
+0.520, slightly above, because message passing can exploit graph structure even when the features are
+meaningless; that small excess is the amount of "signal" available from topology alone under this
+split, and it is a quantity to subtract, not to claim.
+
+Note the training losses: 0.0085 for the HGNN against 0.164 for the MLP. On a graph where 67% of
+human proteins have a single edge, message passing memorises the training edges almost completely
+while generalising barely above chance. Any later result has to be read against that tendency.

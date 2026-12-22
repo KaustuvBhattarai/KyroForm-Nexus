@@ -1,0 +1,15 @@
+{
+  "seed": 0,
+  "abs_tol": 0,
+  "rel_tol": 0.1,
+  "neg_ratio": 1,
+  "organism_aware": true,
+  "loo": true,
+  "n_positive": 4259,
+  "n_negative": 4174,
+  "negatives_short": 85,
+  "positive_rate": 0.5050397248903119,
+  "input": "../data/experimental_ppis.tsv",
+  "input_sha256": "a504313772b7e122aed4261c69f460cafe3f950166d5eda77101516b64da6860",
+  "output_sha256": "8ee7150b55ebb3431bef265f23684b906a856336728141977b264917d389e6e1"
+}
