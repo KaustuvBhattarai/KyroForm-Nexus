@@ -1,0 +1,186 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text-1);
+  font: 400 var(--fs-base)/1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+/* One ambient gradient, fixed and non-animated: depth without motion. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(900px 600px at 78% -12%, rgba(0,184,148,0.10), transparent 62%),
+    radial-gradient(760px 520px at 8% 108%, rgba(152,135,239,0.08), transparent 60%);
+}
+#root { position: relative; z-index: 1; }
+
+/* ---- type helpers ---- */
+.label {
+  font: 500 var(--fs-micro)/1 var(--font-ui);
+  letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-3);
+}
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); }
+
+/* ---- shell ---- */
+.app { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; }
+.topbar {
+  display: flex; align-items: center; gap: var(--sp-5);
+  padding: 0 var(--sp-5); height: 56px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-1) 86%, transparent);
+  backdrop-filter: blur(10px);
+  position: sticky; top: 0; z-index: 20;
+}
+.brand { display: flex; align-items: baseline; gap: var(--sp-2); font-weight: 600; letter-spacing: -0.01em; }
+.brand b { color: var(--accent); font-weight: 600; }
+.brand span { color: var(--text-3); font-weight: 400; font-size: var(--fs-sm); }
+
+.nav { display: flex; gap: var(--sp-1); margin-left: auto; }
+.nav button {
+  appearance: none; border: 1px solid transparent; background: none;
+  color: var(--text-2); font: 500 var(--fs-sm)/1 var(--font-ui);
+  padding: 8px 13px; border-radius: var(--r-sm); cursor: pointer;
+  transition: color .15s var(--ease), background .15s var(--ease);
+}
+.nav button:hover { color: var(--text-1); background: var(--surface-2); }
+.nav button[aria-selected="true"] {
+  color: var(--accent); background: var(--accent-dim); border-color: var(--accent-line);
+}
+.nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.view { padding: var(--sp-5); max-width: 1600px; margin: 0 auto; width: 100%; }
+.view[hidden] { display: none; }
+
+/* ---- panels ---- */
+.panel {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r-lg); overflow: hidden;
+}
+.panel > header {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border); background: var(--surface-1);
+}
+.panel > header h2 { margin: 0; font: 600 var(--fs-base)/1.3 var(--font-ui); letter-spacing: -0.01em; }
+.panel > header .label { margin-left: auto; }
+.panel .body { padding: var(--sp-4); }
+
+.grid { display: grid; gap: var(--sp-4); }
+.cols-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.cols-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.cols-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+@media (max-width: 1100px) { .cols-3, .cols-4 { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 720px)  { .cols-2, .cols-3, .cols-4 { grid-template-columns: 1fr; } }
+
+/* ---- stat tile ---- */
+.stat { padding: var(--sp-4); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); }
+.stat .v { font: 300 var(--fs-hero)/1 var(--font-mono); letter-spacing: -0.02em; margin: 10px 0 6px; }
+.stat .v.pos { color: var(--series-1); }
+.stat .v.neutral { color: var(--text-1); }
+.stat .sub { font-size: var(--fs-sm); color: var(--text-2); }
+.stat .sub .num { color: var(--text-1); }
+
+/* ---- table ---- */
+table.data { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+table.data th {
+  text-align: left; padding: 9px var(--sp-3); position: sticky; top: 0; z-index: 1;
+  background: var(--surface-1); border-bottom: 1px solid var(--border-strong);
+  font: 500 var(--fs-micro)/1 var(--font-ui); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text-3); white-space: nowrap; cursor: pointer; user-select: none;
+}
+table.data th[aria-sort] { color: var(--accent); }
+/* nowrap keeps numbers on one line, but without a cap one long value (UniProt lists
+   fourteen synonyms for histone H4) sets the column width and overflows the panel. */
+table.data td {
+  padding: 8px var(--sp-3); border-bottom: 1px solid var(--border);
+  white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis;
+}
+table.data tbody tr { cursor: pointer; transition: background .1s var(--ease); }
+table.data tbody tr:hover { background: var(--surface-3); }
+table.data tbody tr[aria-selected="true"] { background: var(--accent-dim); box-shadow: inset 2px 0 0 var(--accent); }
+.scroll { max-height: 440px; overflow: auto; }
+
+/* ---- chips & bars ---- */
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px;
+  border-radius: 999px; font: 500 var(--fs-micro)/1.6 var(--font-ui);
+  letter-spacing: .05em; text-transform: uppercase; border: 1px solid;
+}
+.chip.pass { color: var(--series-1); border-color: color-mix(in srgb, var(--series-1) 45%, transparent); background: color-mix(in srgb, var(--series-1) 12%, transparent); }
+.chip.fail { color: var(--text-3); border-color: var(--border-strong); }
+.chip.case { color: var(--series-1); border-color: color-mix(in srgb, var(--series-1) 45%, transparent); }
+.chip.control { color: var(--series-2); border-color: color-mix(in srgb, var(--series-2) 45%, transparent); }
+
+/* a bar drawn in the cell; width is the only thing JS sets */
+.bar { position: relative; height: 4px; border-radius: 2px; background: var(--surface-3); min-width: 54px; }
+.bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--series-1); }
+
+/* ---- 3D viewer ---- */
+.viewer { position: relative; height: 460px; background: var(--surface-1); border-radius: var(--r-md); overflow: hidden; }
+.viewer .legend {
+  position: absolute; left: var(--sp-3); bottom: var(--sp-3); z-index: 2;
+  display: flex; flex-direction: column; gap: 5px;
+  padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--bg) 78%, transparent); border: 1px solid var(--border);
+  backdrop-filter: blur(6px); font-size: var(--fs-sm);
+}
+.viewer .legend i { display: inline-block; width: 10px; height: 2px; vertical-align: middle; margin-right: 7px; }
+.viewer .hint { position: absolute; right: var(--sp-3); top: var(--sp-3); z-index: 2; }
+
+/* ---- controls ---- */
+.controls { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: end; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > .label { margin-bottom: 1px; }
+input[type="search"], select {
+  appearance: none; background: var(--surface-1); color: var(--text-1);
+  border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+  padding: 8px 11px; font: 400 var(--fs-sm) var(--font-ui); min-width: 180px;
+}
+input[type="search"]:focus, select:focus { outline: none; border-color: var(--accent); }
+input[type="range"] { accent-color: var(--accent); width: 190px; }
+button.act {
+  appearance: none; cursor: pointer; border-radius: var(--r-sm);
+  border: 1px solid var(--accent-line); background: var(--accent-dim);
+  color: var(--accent); font: 500 var(--fs-sm) var(--font-ui); padding: 9px 15px;
+}
+button.act:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* ---- prose / caveats ---- */
+.note { font-size: var(--fs-sm); color: var(--text-2); line-height: 1.6; }
+.note strong { color: var(--text-1); font-weight: 600; }
+.caveat {
+  border-left: 2px solid var(--warning); padding: var(--sp-2) 0 var(--sp-2) var(--sp-3);
+  margin: var(--sp-3) 0 0; font-size: var(--fs-sm); color: var(--text-2);
+}
+.caveat b { color: var(--warning); font-weight: 600; }
+
+.tooltip {
+  position: fixed; z-index: 50; pointer-events: none; opacity: 0;
+  padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm);
+  background: var(--surface-3); border: 1px solid var(--border-strong);
+  font-size: var(--fs-sm); box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  transition: opacity .1s var(--ease);
+}
+.tooltip[data-show] { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---- heatmap ---- */
+table.hmtable { table-layout: fixed; }
+table.hmtable td { max-width: none; text-align: center; border-bottom: 2px solid var(--surface-2); }
+table.hmtable td.hm {
+  cursor: pointer; padding: 11px 6px; border-left: 2px solid var(--surface-2);
+  border-right: 2px solid var(--surface-2); transition: filter .12s var(--ease);
+}
+table.hmtable td.hm .num { font-size: var(--fs-micro); color: var(--text-1); }
+table.hmtable td.hm:hover { filter: brightness(1.25); }
+table.hmtable td.hm:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+table.hmtable td.hm.sel { box-shadow: inset 0 0 0 2px var(--text-1) !important; }
+
+/* The explorer's right column (hits + structure) is roughly twice the height of the
+   query list. Letting the list stick keeps it usable while the structure is in view,
+   instead of leaving a column of empty space beside it. */
+#view-explorer > .grid > .panel:first-child { position: sticky; top: 72px; }
+#view-explorer #q-table { }
+#view-explorer .panel:first-child .scroll { max-height: calc(100vh - 290px); min-height: 320px; }

@@ -50,7 +50,7 @@ def insulin():
     rows = []
     with open(FILES["insulin_m8"]) as fh:
         for line in fh:
-            f = line.rstrip("\n").split("\t")
+            f = line.rstrip().split("\t")
             if "_Bacteria" in f[10]:
                 rows.append((float(f[4]), float(f[6]), f[1]))
     assert rows, "no bacterial hits in insulin_sp.m8"

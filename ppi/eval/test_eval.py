@@ -98,7 +98,7 @@ if __name__ == "__main__":
 
 class TestInvertedDegreeIsReported(unittest.TestCase):
     """A degree artefact can run either direction. The superseded dataset's ran inverted
-    (AUROC 0.378 = 0.622 flipped), so a harness that only reports signed AUROC would call it
+    (AUROC 0.379 = 0.621 flipped), so a harness that only reports signed AUROC would call it
     uninformative. Separability must surface it."""
 
     def test_inverted_label_reports_same_separability(self):

@@ -1,0 +1,54 @@
+/* Design tokens. Dark-only by design: this is an instrument panel, not a document.
+   Series hues validated with the dataviz validator against surface #0a0f12,
+   --pairs all, mode dark: worst CVD dE 13.1, tritan 11.1, normal-vision 21.1,
+   all inside the dark lightness band, all >= 3:1 on surface.
+   Mint+magenta was rejected: deutan dE 0.4, invisible to red-green colourblind readers. */
+:root {
+  /* surfaces, darkest to lightest */
+  --bg:            #070b0e;
+  --surface-1:     #0a0f12;   /* chart surface; the validated one */
+  --surface-2:     #0f161b;   /* panels */
+  --surface-3:     #151f26;   /* raised / hover */
+  --border:        #1b2730;
+  --border-strong: #273642;
+
+  /* text */
+  --text-1: #e6edf3;
+  --text-2: #93a4b3;
+  --text-3: #5f7183;
+
+  /* data series - fixed order, never cycled */
+  --series-1: #00b894;  /* mint   - cases / observed / positives */
+  --series-2: #9887ef;  /* violet - controls / null / negatives */
+  --series-3: #d28e05;  /* amber  - third series only */
+
+  /* UI accent. Brighter than any series on purpose: it is chrome, never a data mark. */
+  --accent:      #2ee6b0;
+  --accent-dim:  rgba(46, 230, 176, 0.14);
+  --accent-line: rgba(46, 230, 176, 0.30);
+
+  /* status - reserved, never reused as a series */
+  --good:     #0aac23;
+  --warning:  #d28e05;
+  --critical: #eb6263;
+
+  /* type */
+  --font-ui:   "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --fs-micro: 10.5px;  /* small-caps labels */
+  --fs-sm:    12px;
+  --fs-base:  13.5px;
+  --fs-lg:    16px;
+  --fs-xl:    22px;
+  --fs-hero:  38px;
+
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;
+  --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}

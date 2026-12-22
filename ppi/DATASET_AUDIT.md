@@ -51,7 +51,7 @@ alone and computing AUC against the labels:
 
 | Score | AUC | Inverted |
 |---|---|---|
-| Human-protein degree | **0.378** | **0.622** |
+| Human-protein degree | **0.379** | **0.621** |
 | Bacterial-protein degree | 0.509 | — |
 | Degree product | 0.401 | 0.599 |
 
@@ -83,7 +83,7 @@ endpoints are matched on their *training* degree).
 
 | Dataset | degree_pos AUROC | separability |
 |---|---|---|
-| Old dataset (for comparison) | 0.378 | **0.622** |
+| Old dataset (for comparison) | 0.379 | **0.621** |
 | Unrestricted, seeds 0/1/2 | 0.412 / 0.415 / 0.422 | 0.588 / 0.585 / 0.578 |
 | Organism-restricted, seeds 0/1/2 | 0.421 / 0.437 / 0.432 | 0.579 / 0.563 / 0.568 |
 
@@ -137,3 +137,65 @@ split, and it is a quantity to subtract, not to claim.
 Note the training losses: 0.0085 for the HGNN against 0.164 for the MLP. On a graph where 67% of
 human proteins have a single edge, message passing memorises the training edges almost completely
 while generalising barely above chance. Any later result has to be read against that tendency.
+
+### Provenance for two paper numbers that had no record (22 Dec 2026)
+
+Auditing `paper/short_no_ground_truth.md` and `paper/preprint.md` cell-by-cell against this
+project's records, 96 of 98 numeric claims traced to a measurement already written down. Two did
+not — both correct, neither recorded. Written down here so the papers are fully sourced.
+
+**1. Median confidence of the predicted table.** The short paper gives the 677,364-pair predicted
+set a median score of 0.9964. Recomputed over every row of
+`data/raw/gut_host_all_ppis.csv` on `origin/archive/gnn-v1`:
+
+```
+rows = 677364   median = 0.996408   mean = 0.995971   min/max = 0.990000 / 1.000000
+```
+
+Note the minimum: **no pair in the file scores below 0.99.** The table is not a confidence
+distribution at all — it is a thresholded list, which is why the positives (median 0.9962) and the
+"negatives" drawn from it (0.9966) are indistinguishable. The number in the paper is right, and it
+is weaker evidence of discrimination than a median alone suggests.
+
+**2. The eight taxon IDs** used in the PSICQUIC ground-truth queries. Re-verified against
+`rest.uniprot.org/taxonomy/<id>`, 22 Dec 2026:
+
+| Taxon ID | UniProt scientific name | Rank |
+|---|---|---|
+| 818 | *Bacteroides thetaiotaomicron* | species |
+| 853 | *Faecalibacterium prausnitzii* | species |
+| 239935 | *Akkermansia muciniphila* | species |
+| 216816 | *Bifidobacterium longum* | species |
+| 28116 | *Bacteroides ovatus* | species |
+| 821 | *Phocaeicola vulgatus* | species |
+| 1678 | *Bifidobacterium* | genus |
+| 39491 | *Agathobacter rectalis* | species |
+
+All eight resolve, and the names match those printed in the paper. Two were renamed by NCBI after
+much of the literature was written (*Bacteroides vulgatus* → *Phocaeicola vulgatus*;
+*Eubacterium rectale* → *Agathobacter rectalis*), which is a way a query can silently return zero
+for a real organism — checked rather than assumed.
+
+### CORRECTED 22 Dec 2026 — the degree-baseline AUROC was 0.378, and is 0.379
+
+The human-degree baseline was reported in this file, in `ppi/eval/run_eval.py`, in
+`ppi/eval/test_eval.py` and in `paper/short_no_ground_truth.md` as **AUROC 0.378, separability
+0.622**. Recomputed twice independently — once by the agent that built `app/compute/ppi_audit.py`,
+once by hand from `training_edges_with_labels.csv` on `origin/archive/gnn-v1` — the value is:
+
+```
+human-degree AUROC = 0.379338   separability = 0.620662
+```
+
+Scoring each of the 4,000 labelled pairs by the degree of its human protein in those same 4,000
+rows, rank AUROC with ties sharing an average rank. The companion figures move with it in the same
+direction (bacterial degree 0.5111 against a published 0.509; degree product 0.4047 against 0.401),
+which says the method is right and the published triple came from a slightly different one-off
+calculation that was never committed as code. No variant tried reproduces 0.378 while also
+reproducing the bacterial 0.509.
+
+All four places now read **0.379 / 0.621**. Nothing downstream changes: the sign, the inversion,
+and the conclusion — that a model knowing only protein popularity reaches about 0.62 of
+separability — are identical. It is recorded because the number appeared in a paper draft, and
+because a figure quoted from an uncommitted calculation is exactly the kind of thing this project
+does not get to do twice.

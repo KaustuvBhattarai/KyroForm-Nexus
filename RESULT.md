@@ -908,7 +908,7 @@ not change the conclusion.
 ## Citation audit (21 Dec 2026)
 
 Every citation checked against Crossref/PubMed records, never against memory or search summaries.
-Full ledger in `work/lit/CITATIONS.md`. **Five were wrong, two of them mine in this document.**
+Full ledger in `paper/CITATIONS.md`. **Five were wrong, two of them mine in this document.**
 
 | Citation | Status |
 |---|---|
@@ -1134,3 +1134,91 @@ having been planned.
 **Bounded statement this control supports:** *the structural channel resolves whole-protein orthology
 (Ro60/TROVE, PDC-E2/lipoyl) and does not resolve sub-domain motif mimicry of the kind Szymula
 reported; the null applies to the former and is uninformative about the latter.*
+
+## The threshold surface, and a claim of mine that it refuses (22 Dec 2026)
+
+Built for the web app: the primary statistic recomputed across an 11 x 6 grid of structural
+thresholds (TM 0.40-0.90 in steps of 0.05, crossed with E < 1e-3, 1e-5, 1e-9, 1e-15, 1e-20,
+1e-30), 10,000 stratified permutations per cell, seed 0. Code `app/compute/robustness.py`,
+grid `app/compute/data/robustness_grid.tsv`. The pre-specified cell reproduces the committed
+result exactly -- 28/122 and 73/351, +0.0215, CI [-0.0469, +0.0945], p = 0.6229 -- to all four
+printed decimals, because the implementation keeps `enrich.py`'s RNG draw order rather than
+re-deriving the statistic.
+
+**I had described this figure, before building it, as showing that no choice of threshold
+rescues the null. It does not show that.**
+
+| | |
+|---|---|
+| Cells | 66 |
+| Nominally p < 0.05 | **22**, all positive |
+| Surviving Bonferroni (alpha = 0.00076) | **0** |
+| Smallest p | 0.0008, at TM 0.40-0.50 with E < 1e-30 (14/122 vs 18/351, RD +0.0635) |
+
+The surface is **non-monotone**: enrichment appears at the loosest E cut (1e-5), vanishes at the
+pre-specified 1e-9, and returns -- strongest -- at the tightest (1e-30). It also appears along the
+TM 0.90 row. The pre-specified cell sits in a trough between those two regions.
+
+### What that most likely is, stated as interpretation and not as measurement
+
+Both significant regions are where "conserved homolog" dominates the hit set: E < 1e-30 selects
+long, near-exact alignments, and TM >= 0.90 selects near-identical folds. This project has already
+measured that the case set is more often ancient and conserved than its matched controls, and that
+the effect is *larger against archaea (+0.151) than against bacteria (+0.125)* -- which is not what
+a commensal-mimicry hypothesis predicts. The threshold surface is consistent with that same
+confound reappearing at the extremes, rather than with mimicry becoming detectable there. I have
+not measured this directly, and it should not be written up as though I had.
+
+### How this must be presented
+
+Not as a flat null. The honest statement is: **the result is not significant at the pre-specified
+threshold, nominal significance exists elsewhere on the surface, and none of it survives correction
+for having looked at 66 cells.** A reader who moves the thresholds will find p < 0.05, and the
+figure has to tell them what that is worth before they find it, not after. The app shows a
+significance contour and the multiplicity statement beside the grid for that reason.
+
+One caveat carried from the implementation: stratum membership in `enrich.py` is
+threshold-independent -- a query stays in the analysis if it has any bacterial hit at any E -- so
+the denominators remain 122/351 across the whole grid while the numerators shrink. That is faithful
+to the committed method, and it is why the tightest cells have so few hits in either arm.
+
+### Why this is in the record
+
+The grid was built to illustrate a conclusion I had already stated. It returned something else, and
+the agent that built it said so rather than presenting the figure I had described. Had it done the
+reverse, the app would now carry a confident caption that the underlying data does not support --
+which is the precise failure this whole project exists to correct.
+
+## Two presentation facts found while building the web app (22 Dec 2026)
+
+Neither changes a result. Both are recorded because the app displays these numbers to people who
+did not run the screen, and a number whose label overstates it is how the previous project failed.
+
+### 1. 1,303 alignments score above the theoretical maximum of TM = 1
+
+TM-score is bounded in [0, 1] by construction. Foldseek's `alntmscore` is an approximation, and in
+this screen's output it exceeds 1 in a small minority of rows:
+
+| Arm | Rows | TM > 1 | Share | Max |
+|---|---|---|---|---|
+| Cases (`cases_sp2.m8`) | 363,549 | 707 | 0.194% | 1.013 |
+| Controls (`ctrl2_all.m8`) | 1,006,020 | 596 | 0.059% | 1.017 |
+
+The excess is at most 1.7%, and the gate sits at TM > 0.60, so nothing downstream moves: a hit
+scoring 1.013 passes exactly as a hit scoring 0.95 does. It is recorded because "TM-score 1.011"
+read by a biologist means *identical structures*, and the honest gloss is that this is Foldseek's
+approximate alignment TM, not a TM-align score. Values are shown unaltered in the app, with that
+caveat attached, rather than clamped -- silently clipping to 1.000 would hide the approximation
+instead of disclosing it.
+
+### 2. The summary TM and the hit table answer different questions
+
+`app/build_index.py` keeps the **top 15 bacterial hits by E-value** per query (plus the top 15 from
+prevalent gut genera), while `best_bact_tm` in the summary is the maximum TM over **all** of that
+query's bacterial hits. The two can disagree, and visibly do: NACA (`E9PAV3`) reports 1,264
+bacterial hits and a best TM of 1.011, while its displayed table holds 26 rows topping out at 0.939
+-- because the highest-TM hit does not rank in the top 15 by E-value.
+
+Nothing is wrong with either number; they were simply never shown side by side before. The app now
+states the ranking and the counts in the table header rather than letting a reader assume the table
+is the whole hit list, which is the reading the earlier layout invited.

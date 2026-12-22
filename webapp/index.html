@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commensal Mimicry Screen</title>
+<meta name="description" content="A matched case-control structural screen for gut-commensal mimicry of human autoantigens.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="root" class="app">
+
+  <header class="topbar">
+    <div class="brand"><b>MIMICRY</b><span>structural screen &middot; SLE autoantigens &times; gut commensals</span></div>
+    <nav class="nav" role="tablist">
+      <button role="tab" data-view="explorer" aria-selected="true">Explorer</button>
+      <button role="tab" data-view="controls" aria-selected="false">Positive controls</button>
+      <button role="tab" data-view="robustness" aria-selected="false">Robustness</button>
+      <button role="tab" data-view="audit" aria-selected="false">Dataset audit</button>
+    </nav>
+  </header>
+
+  <!-- ===================== EXPLORER ===================== -->
+  <section class="view" id="view-explorer" role="tabpanel">
+    <div class="grid cols-4" id="headline" style="margin-bottom:var(--sp-4)"></div>
+
+    <div class="grid" style="grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:start">
+      <div class="panel">
+        <header>
+          <h2>Query proteins</h2>
+          <span class="label" id="q-count"></span>
+        </header>
+        <div class="body" style="padding-bottom:var(--sp-3)">
+          <div class="controls">
+            <div class="field">
+              <label class="label" for="q-search">Search accession or gene</label>
+              <input type="search" id="q-search" placeholder="e.g. RO60, P10155, Bacteroides" autocomplete="off">
+            </div>
+            <div class="field">
+              <label class="label" for="q-role">Arm</label>
+              <select id="q-role">
+                <option value="">All</option><option value="case">Cases</option><option value="control">Controls</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="q-gate">Gate</label>
+              <select id="q-gate">
+                <option value="">All</option><option value="1">Passes gate</option><option value="0">Does not pass</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="scroll">
+          <table class="data" id="q-table">
+            <thead><tr>
+              <th data-k="gene">Protein</th><th data-k="role">Arm</th>
+              <th data-k="n" title="Total bacterial structural hits for this protein">Hits</th><th data-k="tm" title="Highest TM across ALL of this protein's bacterial hits, not only those listed">Best TM (all)</th><th data-k="gate">Gate</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid" style="gap:var(--sp-4)">
+        <div class="panel">
+          <header><h2 id="hit-title">Bacterial structural hits</h2><span class="label" id="hit-count"></span></header>
+          <div class="scroll" style="max-height:300px">
+            <table class="data" id="hit-table">
+              <thead><tr>
+                <th data-k="t">Target</th><th data-k="org">Organism</th>
+                <th data-k="tm" title="Foldseek alignment TM-score. Approximate: a small minority of values exceed 1.000 (see note below).">TM</th><th data-k="e">E-value</th>
+                <th data-k="fid">Ident</th><th data-k="qc">Q-cov</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <header><h2>Structure</h2><span class="label" id="viewer-label">select a hit</span></header>
+          <div class="body">
+            <div class="viewer" id="viewer">
+              <div class="legend" id="viewer-legend" hidden></div>
+              <div class="hint label" id="viewer-hint">drag to rotate &middot; scroll to zoom</div>
+            </div>
+            <p class="note" id="viewer-note" style="margin:var(--sp-3) 0 0"></p>
+            <p class="caveat"><b>Reading these numbers.</b> TM values are Foldseek&rsquo;s approximate
+            alignment TM-score, not TM-align; about 0.1% of alignments in this screen score just above
+            the theoretical maximum of 1.000 (highest observed: 1.017). They are shown unaltered rather
+            than clipped. The hit table is a ranked excerpt &mdash; the top 15 by E-value plus the top 15
+            from prevalent gut genera &mdash; so the &ldquo;Best TM (all)&rdquo; column can exceed anything listed.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== POSITIVE CONTROLS ===================== -->
+  <section class="view" id="view-controls" role="tabpanel" hidden></section>
+
+  <!-- ===================== ROBUSTNESS ===================== -->
+  <section class="view" id="view-robustness" role="tabpanel" hidden></section>
+
+  <!-- ===================== AUDIT ===================== -->
+  <section class="view" id="view-audit" role="tabpanel" hidden></section>
+
+</div>
+
+<div class="tooltip" id="tip" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

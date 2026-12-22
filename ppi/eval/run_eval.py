@@ -33,7 +33,7 @@ def print_table(r):
         auc = m["auroc"]["value"]
         # A baseline scoring well BELOW 0.5 is not uninformative: it predicts the label with its
         # sign flipped, and carries max(auc, 1-auc) of separability. The superseded dataset in this
-        # project had exactly that -- human-protein degree scored AUROC 0.378, i.e. 0.622 inverted.
+        # project had exactly that -- human-protein degree scored AUROC 0.379, i.e. 0.621 inverted.
         # Reporting only the signed AUROC would have hidden the confound. See ppi/DATASET_AUDIT.md.
         sep = max(auc, 1.0 - auc)
         mark = f"{sep:.3f} (inv)" if auc < 0.5 else f"{sep:.3f}"

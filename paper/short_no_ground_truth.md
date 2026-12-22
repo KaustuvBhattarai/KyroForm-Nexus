@@ -59,7 +59,9 @@ human–bacterial subset of IntAct gives 4,310 interactions over 2,272 human and
 proteins, of which approximately **97% derive from pooled yeast two-hybrid screens**.
 
 For contrast, a confidence-scored *predicted* human/gut-bacterial interaction set is obtainable at a
-scale of **677,364 pairs**, with a median score of 0.9964.
+scale of **677,364 pairs**, with a median score of 0.9964. That median describes a
+thresholded list rather than a confidence distribution: no pair in the file scores below
+0.990, so the score separates nothing within the set it is attached to.
 
 **The ratio of available predicted to available experimental gut-commensal interactions is
 677,364 : 0.**
@@ -84,7 +86,7 @@ label is an arbitrary partition of a single population, and a correctly implemen
 approach chance on it for reasons no architecture can address.
 
 A second, independent artefact is present in the same data: scoring each pair by human-protein
-degree alone yields AUROC **0.378**, i.e. **0.622 with the sign inverted**, because positives
+degree alone yields AUROC **0.379**, i.e. **0.621 with the sign inverted**, because positives
 systematically involve lower-degree human proteins. Any performance below ~0.62 reported on that
 dataset is therefore worse than counting edges.
 
