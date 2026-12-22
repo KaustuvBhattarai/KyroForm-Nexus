@@ -14,3 +14,5 @@ data/btheta.fasta
 *.tar.gz
 __pycache__/
 *.pyc
+# Raw MITAB downloads from PSICQUIC; refetchable via ppi/extract_intact.py
+ppi/raw/
