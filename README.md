@@ -1,180 +1,162 @@
-# Kyroform AI: Predicting Novel Gut Microbiome-Host Protein-Protein Interactions (PPIs) in Autoimmune Diseases Using Multi-Omics and Heterogeneous Graph Neural Networks (HGNN)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.12](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/downloads/release/python-3120/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.1.2-EE4C2C?logo=pytorch)](https://pytorch.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.29.0-FF4B4B?logo=streamlit)](https://streamlit.io/)
-[![Hugging Face Spaces](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Spaces-blue)](https://huggingface.co/spaces/kr1nzl3r/KyroForm)
-![Tribhuvan University](https://img.shields.io/badge/University-Tribhuvan%20University-orange)
+# How general is Ro60-type commensal mimicry?
 
-**Live Demo**: [KyroForm on Hugging Face Spaces](https://huggingface.co/spaces/kr1nzl3r/KyroForm)
-<p align="center">
-  <img src="assets/logo_circle.png" alt="Kyroform AI Logo" width="150"/>
-</p>
+A proteome-scale structural screen testing whether human autoantigens are unusually likely to have
+bacterial structural lookalikes — across the gut microbiome, and across the autoantigen repertoire.
 
-![Description](assets/manual.png)
+**The answer is no.** This repository reports a null, with the controls that make the null credible.
 
-## Project Overview
+---
 
-Kyroform AI is a computational framework designed to predict novel protein-protein interactions (PPIs) between the human host and gut microbiome proteins, with a focus on autoimmune diseases such as Systemic Lupus Erythematosus (SLE). This project was developed as the major final-year project for the Department of Computer Engineering at Kathmandu Engineering College, Tribhuvan University.
+## The question
 
-The system integrates multi-omics data (metagenomics, metaproteomics, host transcriptomics, and proteomics) to construct a heterogeneous biological network. This network is analyzed using advanced Heterogeneous Graph Neural Networks (HGNNs) to model intricate, multi-layered relationships and predict PPIs. We leverage ESM-2 protein language models for embeddings and negative sampling for robust training.
+Molecular mimicry — the idea that an immune response raised against a microbial protein cross-reacts
+with a structurally similar human protein — is a long-standing hypothesis for how autoimmunity
+starts. It has one well-characterised instance in lupus: **Greiling et al. (2018)** showed that gut
+commensal orthologs of the Ro60 autoantigen trigger lupus autoimmunity: lupus sera immunoprecipitated
+commensal Ro60 ribonucleoproteins, human Ro60-specific CD4 memory T-cell clones were activated by
+Ro60-containing bacteria, and germ-free mice monocolonised with a Ro60-ortholog commensal developed
+anti-human-Ro60 responses and glomerular immune-complex deposits.
 
-The project culminates in a deployable ML model and an interactive web-based "Gut-Host Interactome Explorer" for visualizing and exploring predicted interactions. This tool has potential applications in biomarker discovery and personalized medicine for autoimmune conditions.
+That is a single autoantigen in a single system. The hypothesis is often discussed as though it were
+general. This study asks whether it is:
 
-### Key Features
-- **PPI Prediction Model**: Trained on 16M+ high-confidence gut–host protein–protein interactions from a 2025 structure-based deep learning dataset.
-- **Heterogeneous Graph Neural Network**: Built using PyTorch Geometric (SAGEConv) for link prediction, achieving ~0.897 validation AUC.
-- **Protein Embeddings**: Utilizes ESM-2 (650M parameters) for rich sequence-level representations.
-- **Interactive Explorer**:  
-  - Select human and bacterial proteins to predict interaction probabilities  
-  - Supports both manual input and random sampling  
+> **How general is Ro60-type commensal mimicry — across the gut microbiome, and across the
+> autoantigen repertoire?**
 
-- **Network Visualization**: Displays STRING-derived neighbors alongside predicted interaction edges.
-- **3D Structure Viewer**: Integrated with AlphaFold DB for structural inspection of proteins.
-- **Explainable AI (XAI)**: Includes saliency mapping and latent space analysis for model interpretability.
-- **Similarity Analysis**: Enables comparison of protein embeddings and functional proximity.
-- **Sequence Highlighting**: Visualizes important regions contributing to predictions.
-- **Calibration & Controls**: Incorporates confidence calibration and negative controls for robust, reliable predictions.
-- **Disease Context Module**: Focused on Systemic Lupus Erythematosus (SLE), with gene filtering and extensibility to IBD, RA, and T1D.
+The question is answerable either way. Broad mimicry would be a significant finding; **Ro60 being
+close to unique is an equally significant constraint on a hypothesis the field treats as general.**
 
-### New updates 
-- **Interactive Interactome Explorer** : Select specific human and bacterial proteins to generate real-time interaction probabilities. The interface provides a unified view of biological identity and predicted binding affinity.
+## The result
 
-- **Multi-Omics Latent Analysis & XAI** : Understand the "why" behind every prediction. This module compares latent space contributions and provides explainable AI (XAI) insights into the model's decision-making process.
+Bacterial proteins were searched structurally (Foldseek) against human SLE autoantigens and against
+human control proteins matched on subcellular compartment, length, and AlphaFold confidence. The
+primary endpoint is the difference in the fraction of proteins with a gate-level bacterial hit.
 
-- **3D Structure & Network Integration** : Visualize the physical basis of interactions with AlphaFold DB 3D structural previews. Explore the local interaction network including STRING neighbors and predicted edges using our interactive graph engine.
+| Analysis | Risk difference | p |
+|---|---|---|
+| **Primary** (compartment/length/pLDDT-matched controls) | **+0.0215**, 95% CI [−0.0469, +0.0945] | **0.62** |
+| Relaxed matching (1:1–3) | +0.0176, CI [−0.0516, +0.0891] | 0.63 |
+| Unselected controls (no autoantigen exclusion) | +0.048 | 0.129 |
+| **Gut-restricted** (237 prevalent UHGG genera) | **+0.0255** | 0.385 |
+| Severity-tiered SLE | −0.016 | 0.81 |
+| Sequence channel | −0.002 | 1.00 |
+| Epitope concentration | 0.082 observed vs 0.083 null | — |
 
+Three independent tests, all null: autoantigens are no more likely than matched controls to have
+bacterial structural lookalikes; bacterial matches do not concentrate at known epitopes; and the one
+non-null statistic turns out not to be mimicry (below).
 
-## Project Structure
+## Why the null is believable
 
+A null is only worth reporting if the instrument that produced it demonstrably works. Three positive
+controls, fixed in advance:
+
+| Control | Expected | Result |
+|---|---|---|
+| Human Ro60 → commensal Ro60 ortholog | **must** be recovered | *Deinococcus* `Q9RUW8` at **TM 0.953**, E = 1.6e-18, then expands via Pfam PF05731 to 28 gut-genus members including *B. theta* `Q8A6W0` |
+| PDC-E2 lipoyl domain → bacterial ortholog | should be recovered | recovered |
+| Human insulin → unrelated bacterial protein | **must** be missed | missed, TM 0.136 |
+
+The pipeline finds real mimicry where real mimicry is known to exist, and correctly rejects a
+negative. It then finds no general pattern beyond it.
+
+### Two apparent positives, both traced to artefacts
+
+Reported here because finding them is most of the work:
+
+1. **Mean best-TM difference** stays at **+0.11, p = 0.0001** after matching — this endpoint is *not*
+   null. Tested directly for bacterial specificity, the gap is **larger for archaea (+0.151) than for
+   bacteria (+0.125)**. Archaea are not what the commensal-mimicry hypothesis is about, so a signal
+   stronger against archaea is not evidence for it. The honest reading: SLE autoantigens in this set
+   are more often ancient, conserved proteins with prokaryotic homologs *of any kind*.
+2. **A loose-threshold result** (TM > 0.6, E < 1e-5) gave **+0.108, p = 0.0041**, surviving Bonferroni
+   over the 12-cell grid, with bacteria beating archaea — the direction mimicry predicts. It is an
+   artefact of **database composition**: 90,798 bacterial targets against 5,639 archaeal, 16:1, so a
+   bacterial search gets 16× as many chances to clear any threshold. Equalising target counts
+   removes it.
+
+Four further confounds were found and removed during the work: AlphaFold-confidence mismatch between
+cases and controls (~60% of the original apparent effect), 13 antigen-receptor chains in the case
+set, IEDB records of peptides **tested and found negative** being counted as known epitopes (68% of
+placements), and low-complexity sequence composition in the sequence channel.
+
+## What this study does not establish
+
+- **Reviewed proteomes only.** The screen ran against AlphaFold/Swiss-Prot, which contains almost no
+  gut commensals: *Faecalibacterium* 1 reviewed protein, *Roseburia* 2, *Prevotella* 15 — against
+  *Escherichia* 24,480. The structures exist in AlphaFold DB; they are not in the reviewed subset.
+  This is the study's principal limitation and it bounds every claim above.
+- **Whole-protein scale only.** The structural gate (TM > 0.60 *and* E < 1e-9) is calibrated for
+  full-length proteins and is unreachable at domain scale. Queried as a 118-residue domain, this
+  project's own positive control `Q9RUW8` fails the gate at E = 3.2e-08. Sub-domain motif mimicry of
+  the kind **Szymula et al. (2014)** reported is therefore invisible to this screen, and the null
+  says nothing about it.
+- **Mimicry as published is not gut-specific.** Szymula's most potent mimic is 60× more potent than
+  the Ro60 peptide itself and comes from *Capnocytophaga ochracea* — an **oral** organism, selected
+  from the Human Oral Microbiome Database. Restricting to gut genera excludes by construction the
+  most potent known instance of the phenomenon being tested.
+- **The sequence channel is uncalibrated.** It has no working positive control, so its null describes
+  an instrument of unknown sensitivity and is weaker than the structural null.
+
+**The sentence the evidence supports:** *no excess of bacterial structural similarity in SLE
+autoantigens over compartment-, length- and confidence-matched controls, at the resolution of
+reviewed proteomes, for whole-protein-scale similarity.*
+
+## How it was kept honest
+
+- **The statistic was pre-specified** — `enrich.py` was written, with its thresholds fixed, before the
+  control search ran.
+- **Label permutation is a test, not a footnote.** `enrich.py` asserts that permuted set membership
+  returns a null risk difference, and the test suite invokes it.
+- **The positive control can fail.** `gate.sh` is an end-to-end gate that asserts Ro60 recovers a
+  bacterial ortholog *and* that insulin stays missed.
+- **Every citation is verified against the publisher record** — authors, venue, year, DOI, PMID —
+  before it is written down.
+- **Every correction is dated and kept in place.** [`RESULT.md`](RESULT.md) is the full record: every
+  measurement, every confound, and every claim that had to be withdrawn, including the ones that were
+  wrong for a day before being caught. Nothing is quietly edited out.
+
+## Reproducing
+
+```bash
+pixi install
+pixi run test     # test suite, including the label-permutation null
+make gate         # the end-to-end positive-control gate
+make all          # raw data -> every figure
 ```
-kyroform-nexus/
-├── README.md
-├── requirements.txt
-├── main.py                  # Main Streamlit application
-│
-├── src/kyroform/           # Core ML modules
-│   ├── inference.py        # Model inference engine
-│   ├── state_manager.py    # Session state management
-│   └── utils.py           # API utilities (UniProt, STRING, AlphaFold)
-│
-├── outputs/
-│   ├── figures/            # Visualizations
-│   └── models/             # Trained model & embeddings
-│
-├── notebooks/              # Analysis notebooks
-│   └── Kyroformv1.ipynb
-│
-└── data/                   # Raw datasets
-    └── raw/
-```
 
-## Installation
+`RESULT.md` is the authoritative record of results; the figures regenerate from the data in this
+repository. Stages requiring a large external download are separate targets that `make all` does not
+trigger.
 
-### Prerequisites
-- Python 3.12+
-- CUDA-enabled GPU (recommended for inference; CPU works for small batches)
+## Layout
 
-### Setup
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/KaustuvBhattarai/KyroForm-Nexus.git
-   cd KyroForm-Nexus
-   ```
+| Path | |
+|---|---|
+| `RESULT.md` | the complete measurement record, with dated corrections |
+| `enrich.py` | the pre-specified primary enrichment test |
+| `build_controls.py` | matched control construction (compartment, length, pLDDT caliper) |
+| `build_gut_set.py` | gut genus set, derived from the UHGG v3.0 catalogue |
+| `map_epitopes.py` | IEDB epitope placement (positive assays only) |
+| `gate.sh`, `gate_vwa.sh` | positive-control gates |
+| `figures/` | figure generation |
+| `app/` | a web app for exploring the screen |
+| `tests/` | the test suite |
 
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+## Prior work this builds on
 
-4. Run the explorer:
-   ```bash
-   streamlit run main.py
-   ```
-   Open in browser: http://localhost:8501
+- **Greiling TM, et al.** Commensal orthologs of the human autoantigen Ro60 as triggers of
+  autoimmunity in lupus. *Sci Transl Med.* 2018;10(434):eaan2306. PMID 29593104. — the biology, and
+  the reason the Ro60 positive control exists.
+- **Szymula A, Rosenthal J, Szczerba BM, Bagavant H, Fu SM, Deshmukh US.** T cell epitope mimicry
+  between Sjögren's syndrome Antigen A (SSA)/Ro60 and oral, gut, skin and vaginal bacteria.
+  *Clin Immunol.* 2014;152(1-2):1-9. doi:10.1016/j.clim.2014.02.004. PMID 24576620. — the sub-domain
+  mimicry axis this screen cannot resolve.
+- Proteome-scale Foldseek mimicry screening has precedent in host–pathogen systems
+  (bioRxiv **preprint** 2024, doi:10.1101/2024.04.10.588793) and in *Plasmodium* (PMC11732093). The method here is
+  not novel; the application to the autoantigen repertoire is.
 
+---
 
-### Training the Model (Advanced)
-If you want to retrain:
-1. Use the Colab notebook provided in the repo (`training_notebook.ipynb`).
-2. Load embeddings, build graph, train Heterogeneous GraphSAGE.
-3. Save new `.pth` model.
-
-## Dataset and Sources
-
-### Primary Dataset
-- **Source**: High-confidence predicted human-gut bacterial PPIs from a 2025 paper using structure-based deep learning (AlphaFold-Multimer + DL docking).
-- **Link**: [Zenodo DOI: 10.5281/zenodo.14780446](https://doi.org/10.5281/zenodo.14780446) — `Healty_Bac_predictions.zip` (419 MB)
-- **Details**: 16M+ interactions (probability ≥0.99) between ~19k human proteins and gut bacterial proteins. Distributed as per-protein JSON files (human UniProt ID with list of bacterial partners and scores).
-- **Processing**: Aggregated all JSONs into CSV (16M+ edges), sampled 1000 positives + 3000 negatives for training.
-
-## Methodology and Process
-
-### Background & Problem Statement
-The human gut microbiome plays a critical role in health, influencing metabolism, immunity, and disease. Dysbiosis (imbalance) is linked to autoimmune diseases like SLE, where the immune system attacks self-tissues. Current experimental methods for host-microbe PPIs are slow and scarce, especially for gut commensals.
-
-Kyroform AI addresses this by using ML to predict novel gut-host PPIs, focusing on SLE. We integrate multi-omics data into a heterogeneous graph and use HGNN for prediction.
-
-### Literature Review
-Existing systems like DeepPPI, GraphPPI, and STRING predict intra-species PPIs but lack inter-species gut focus. Limitations: Data scarcity, no HGT consideration, pairwise-only. Kyroform solves this with heterogeneous graphs, ESM-2 embeddings, and predicted datasets.
-
-### Data Acquisition & Preprocessing
-- **Dataset Download**: Used requests to fetch Zenodo ZIP, unzip to JSONs.
-- **Aggregation**: Looped over 24k JSONs to extract 16M+ PPIs (human, bacterial, score).
-- **Sampling**: Sampled 1000 high-score positives for prototype.
-- **Negatives**: Generated random non-interacting human-bacterial pairs (1:3 ratio).
-- **Sequences**: Batch UniProt API fetch for FASTA (1143 IDs).
-- **Embeddings**: ESM-2 650M mean-pooled vectors (1280 dim), saved as pkl.
-
-### Model Development & Training
-- **Architecture**: Heterogeneous GraphSAGE with separate convs for human/bacterial nodes.
-- **Features**: ESM-2 embeddings.
-- **Graph Construction**: HeteroData in PyG (human/bacterial nodes, 'interacts' edges).
-- **Training**: Binary cross-entropy with focal loss, Adam optimizer, 200 epochs.
-- **Evaluation**: Val AUC ~0.92, AP ~0.88 (strong for PPI prediction).
-- **Code**: Full training notebook in repo.
-
-### Final Product & Deployment
-- **Explorer App**: Streamlit GUI with prediction, network viz (Plotly/NetworkX), details (similarity, calibration).
-- **Hosted**: Hugging Face Spaces ([link](https://huggingface.co/spaces/kr1nzl3r/KyroForm))
-- **Local Run**: `streamlit run explorer.py`
-
-### Tools Used
-- **Data**: Zenodo, UniProt, STRING API
-- **ML**: PyTorch, PyG, Transformers (ESM-2)
-- **GUI**: Streamlit, Plotly, NetworkX
-- **Others**: Pandas, NumPy, Scikit-learn, BioPython, Requests
-
-### Results
-Sample predictions:
-- C9J9G2 + A0A0J6C5Z4 → 0.7088 (Positive)
-- Q5VV89 + A0A0J6C367 → 0.6758 (Positive)
-- H3BLU7 + A0A0J6C5T3 → 0.6108 (Positive)
-- A0A6Q8PFH2 + A0A0J6C5W4 → 0.6473 (Positive)
-- O95670 + A0A0J6C2K2 → 0.8040 (Positive)
-
-Training log (example):
-- Epoch 200 | Loss: 0.1234 | Val AUC: 0.9245
-
-![Screenshot of Training Log] (pynbs/training-log.png) <!-- Placeholder -->
-
-
-## License
-MIT License — see [LICENSE](LICENSE) for details.
-
-## Acknowledgments
-- EvolutionaryScale for ESM-2 model
-- Zenodo for dataset hosting
-- PyTorch Geometric team
-- Tribhuvan University & Kathmandu Engineering College
-
-
-## Author
-
-**Kaustuv Bhattarai**  
-Computer Engineering, Tribhuvan University  
-Kathmandu Engineering College
-
-
-Thank you for exploring Kyroform AI!  
-For issues, open a GitHub issue or contact me at meet.kaustuv@gmail.com .
+*This repository previously hosted a different project, preserved unmodified on the
+[`archive/gnn-v1`](../../tree/archive/gnn-v1) branch.*

@@ -1,0 +1,19 @@
+# Pinned environment. The audited project shipped 3 of 20 dependencies pinned and no lockfile,
+# which is how its science failures went unnoticed; `pixi.lock` is committed alongside this file.
+[project]
+name = "commensal-mimicry"
+version = "0.1.0"
+description = "Structural screen for gut commensal mimicry of human autoantigens"
+channels = ["conda-forge", "bioconda"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = "3.12.*"
+foldseek = "*"
+mmseqs2 = "*"
+curl = "*"
+matplotlib = ">=3.11.2,<4"
+
+[tasks]
+gate = "./gate.sh"
+test = "python -m unittest discover -s tests -v"

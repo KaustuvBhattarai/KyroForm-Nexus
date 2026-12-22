@@ -1,16 +1,14 @@
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-*.egg-info/
-dist/
-build/
-.venv/
-venv/
-ENV/
-.env
-.ruff_cache/
-.streamlit/
-*.log
-.DS_Store
+# Downloaded databases and binaries: refetchable, far too large to version.
+db/
+tools/
+tmp/
+# Pixi's resolved environment (2.2 GB). pixi.lock IS committed; the env rebuilds from it.
+.pixi/
+# Fetched structures (~1.5 GB of AFDB PDBs) and intermediate search output.
+data/struct/
+work/
+# Large source tables, refetched by the scripts that consume them.
+data/sets/human_reviewed.tsv
+data/sets/iedb_*.json
+data/btheta.fasta
+*.tar.gz
