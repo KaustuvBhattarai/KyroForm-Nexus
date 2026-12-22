@@ -105,7 +105,7 @@ export function makeViewer(el) {
     // Frame the aligned core rather than the full chains, so a long disordered tail
     // cannot shrink the part the measurement is about.
     if (qResi && qResi.length) v.zoomTo({ resi: qResi }); else v.zoomTo();
-    v.zoom(0.92);
+    v.zoom(1.18);   // fill the frame; the hero exists to show this
     v.render();
     return fit;
   }
