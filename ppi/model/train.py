@@ -41,7 +41,24 @@ def load_features(path, accs, dim_fallback=1280):
     return X, dim, missing
 
 
-def run_model(encoder_name, X_h, X_m, tr, te, idx_h, idx_m, args, device):
+def standardize(X_h, X_m, tr, idx_h, idx_m):
+    """Z-score each feature dimension using TRAINING nodes only.
+
+    Raw mean-pooled ESM-2 is strongly anisotropic -- mean pairwise cosine 0.876 on this set, norms
+    around 7 -- and an unstandardized 1280-dim input leaves the first layer stuck at the constant
+    solution (train loss ln(2) = 0.693). Statistics come from nodes appearing in the training split
+    so that held-out proteins contribute nothing, even though node features carry no label.
+    """
+    import numpy as np
+    seen_h = np.unique(idx_h(tr.human))
+    seen_m = np.unique(idx_m(tr.microbe))
+    pool = np.concatenate([X_h[seen_h], X_m[seen_m]], axis=0)
+    mu, sd = pool.mean(0), pool.std(0)
+    sd[sd < 1e-6] = 1.0
+    return (X_h - mu) / sd, (X_m - mu) / sd
+
+
+def run_model(encoder_name, X_h, X_m, tr, te, idx_h, idx_m, args, device, val=None):
     torch.manual_seed(args.seed)
     d = X_h.shape[1]
     enc = (hgnn.HeteroSAGE(d, args.hidden, args.layers, args.dropout) if encoder_name == "hgnn"
@@ -67,13 +84,35 @@ def run_model(encoder_name, X_h, X_m, tr, te, idx_h, idx_m, args, device):
     qh = torch.as_tensor(idx_h(te.human), dtype=torch.long, device=device)
     qm = torch.as_tensor(idx_m(te.microbe), dtype=torch.long, device=device)
 
+    # Optional validation set for early stopping. Selecting on the test fold would turn the
+    # reported number into a best-of-N maximum, which is the kind of silent optimism this project
+    # exists to avoid.
+    vh = vm = vy = None
+    if val is not None:
+        vh = torch.as_tensor(idx_h(val.human), dtype=torch.long, device=device)
+        vm = torch.as_tensor(idx_m(val.microbe), dtype=torch.long, device=device)
+        vy = val.label
+
+    best = (-1.0, None, 0)
     for epoch in range(args.epochs):
         model.train(); opt.zero_grad()
         loss = F.binary_cross_entropy_with_logits(model(xh, xm, graph_h, graph_m, ph, pm), y)
         loss.backward(); opt.step()
+        if val is not None and (epoch + 1) % args.eval_every == 0:
+            model.eval()
+            with torch.no_grad():
+                vs = model(xh, xm, graph_h, graph_m, vh, vm).cpu().numpy()
+            a = metrics.roc_auc(vy, vs)
+            sep = max(a, 1 - a)
+            if sep > best[0]:
+                best = (sep, {k: v.detach().clone() for k, v in model.state_dict().items()},
+                        epoch + 1)
+    if best[1] is not None:
+        model.load_state_dict(best[1])
     model.eval()
     with torch.no_grad():
-        return model(xh, xm, graph_h, graph_m, qh, qm).cpu().numpy(), float(loss)
+        return (model(xh, xm, graph_h, graph_m, qh, qm).cpu().numpy(), float(loss),
+                {"val_separability": best[0], "best_epoch": best[2]})
 
 
 def main():
@@ -87,6 +126,8 @@ def main():
     a.add_argument("--dropout", type=float, default=0.3)
     a.add_argument("--lr", type=float, default=0.01)
     a.add_argument("--wd", type=float, default=5e-4)
+    a.add_argument("--no-standardize", action="store_true")
+    a.add_argument("--eval-every", type=int, default=10)
     a.add_argument("--out", default="ppi/model/result.json")
     args = a.parse_args()
 
@@ -107,7 +148,14 @@ def main():
     print(f"split={info['scheme']} train={info['n_train']} test={info['n_test']} "
           f"test_pos_rate={info['pos_rate_test']:.3f}")
 
+    # Carve a validation fold out of TRAIN for early stopping; test is touched once, at the end.
+    vi_tr, vi_va, _ = splits.edge_split(tr, test_frac=0.2, seed=args.seed + 1000)
+    tr_in, val = splits.materialize(tr, vi_tr, vi_va)
+
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    if not args.no_standardize:
+        X_h, X_m = standardize(X_h, X_m, tr, mh, mm)
+        print("features standardized on training nodes")
     results = {}
 
     for name in ("degree_pos", "random"):
@@ -117,10 +165,12 @@ def main():
 
     for name in ("mlp_ablation", "hgnn"):
         t0 = time.time()
-        s, loss = run_model("hgnn" if name == "hgnn" else "mlp",
-                            X_h, X_m, tr, te, mh, mm, args, device)
+        s, loss, extra = run_model("hgnn" if name == "hgnn" else "mlp",
+                                   X_h, X_m, tr_in, te, mh, mm, args, device, val=val)
         results[name] = metrics.evaluate(te.label, s, seed=args.seed)
-        print(f"  {name}: final train loss {loss:.4f}, {time.time()-t0:.1f}s")
+        results[name].update(extra)
+        print(f"  {name}: train loss {loss:.4f}, best epoch {extra['best_epoch']} "
+              f"(val sep {extra['val_separability']:.3f}), {time.time()-t0:.1f}s")
 
     print(f"\n{'model':<14}{'AUROC [95% CI]':<28}{'AUPRC [95% CI]':<28}{'separability':<12}")
     for k, m in results.items():

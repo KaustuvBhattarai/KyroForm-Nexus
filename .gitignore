@@ -16,3 +16,7 @@ __pycache__/
 *.pyc
 # Raw MITAB downloads from PSICQUIC; refetchable via ppi/extract_intact.py
 ppi/raw/
+# ESM-2 embeddings (48 MB). Deterministically regenerable from the committed sequences:
+#   pixi run -e ml python embed/compute_embeddings.py embed/data/ppi_sequences.tsv
+# The .manifest.json beside it records the model, pooling and input sha256.
+embed/data/esm2_650M.tsv

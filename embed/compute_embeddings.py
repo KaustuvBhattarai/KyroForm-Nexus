@@ -33,8 +33,12 @@ def load_model(device):
     from transformers import AutoTokenizer, AutoModel
     import torch
     tok = AutoTokenizer.from_pretrained(MODEL)
+    # add_pooling_layer=False: the checkpoint has no pooler, so transformers would otherwise
+    # RANDOMLY INITIALISE pooler.dense. We read last_hidden_state and never pooler_output, but a
+    # randomly-initialised tensor sitting in the model is a trap for the next person to edit this.
     model = AutoModel.from_pretrained(
-        MODEL, dtype=torch.float16 if device == "cuda" else torch.float32)
+        MODEL, dtype=torch.float16 if device == "cuda" else torch.float32,
+        add_pooling_layer=False)
     model.eval().to(device)
     return tok, model
 

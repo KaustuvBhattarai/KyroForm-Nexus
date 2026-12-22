@@ -32,3 +32,32 @@ Branch `archive/gnn-v1` does not exist (`git branch -a` shows only main). Old GN
 - .pt files: unusable (no mapping) -> discard.
 - pkl: valid and keyed, but covers 3/155 SLE and 4/372 controls -> recompute.
 - Recompute: facebook/esm2_t33_650M_UR50D (if same model wanted), ~2.6 GB weights in fp32 (pytorch_model.bin ~2.6 GB; size from memory, not verified, no download done). esm2_t30_150M ~0.6 GB, esm2_t12_35M ~0.14 GB are lighter options. Needs torch + transformers added to pixi.
+
+---
+
+## Sequence coverage and the truncation limit (22 Dec 2026)
+
+Sequences fetched from UniProt for the interaction set: **4,071 of 4,078** accessions.
+
+**Missing (7), affecting 30 of 8,433 dataset rows (0.36%).** Five are obsolete or deleted
+(`O95766`, `P01892`, `P08107`, `P62158`, `Q6NXR2`). Two are malformed —
+`P06886-PRO_0000035619` and `P9WQP3-PRO_0000000214` are UniProt *feature* identifiers for mature
+chains, not entry accessions, and are an upstream parsing artefact in the IntAct extraction. Rows
+touching a missing sequence should be dropped rather than given a zero vector.
+
+**Truncation is the larger issue.** ESM-2 t33 takes 1,024 token positions, leaving 1,022 residues.
+
+| | |
+|---|---|
+| Median protein length | 450 aa |
+| Mean | 614 aa |
+| Longest | 8,797 aa (`Q8NF91`), then 7,388, 5,890, 5,635, 5,537 |
+| Proteins exceeding 1,022 aa | **523 of 4,071 (12.8%)** |
+| **Dataset rows with at least one truncated protein** | **2,259 of 8,433 (26.8%)** |
+
+So roughly a quarter of the training data involves a protein whose embedding is computed from its
+first 1,022 residues only. For an 8,797-residue protein that is 12% of the sequence. This has to be
+stated as a limitation of any result, not discovered afterwards.
+
+Chunk-and-average over windows would cover the full sequence and is the obvious improvement; it is
+not done here, and the truncated form is what the reported numbers use.

@@ -1,0 +1,11 @@
+# Mean over seeds 0-4 of each model on the organism-restricted dataset.
+# Produced by ppi/model/train.py; see ppi/RESULTS.md.
+split	model	auroc	separability	n_seeds
+cold	degree_pos	0.4516	0.5484	5
+cold	hgnn	0.5163	0.5163	5
+cold	mlp_ablation	0.5043	0.5043	5
+cold	random	0.5073	0.5073	5
+edge	degree_pos	0.4283	0.5717	5
+edge	hgnn	0.4051	0.5949	5
+edge	mlp_ablation	0.4920	0.5080	5
+edge	random	0.5009	0.5009	5

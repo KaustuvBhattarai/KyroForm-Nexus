@@ -1,0 +1,98 @@
+{
+  "args": {
+    "data": "ppi/dataset/data/ppi_dataset_organism.tsv",
+    "features": "embed/data/esm2_650M.tsv",
+    "split": "edge",
+    "seed": 0,
+    "epochs": 300,
+    "hidden": 128,
+    "layers": 2,
+    "dropout": 0.3,
+    "lr": 0.01,
+    "wd": 0.0005,
+    "no_standardize": false,
+    "eval_every": 10,
+    "out": "ppi/model/result_edge.json"
+  },
+  "split": {
+    "scheme": "edge",
+    "seed": 0,
+    "test_frac": 0.2,
+    "n_total": 8433,
+    "n_train": 6746,
+    "n_test": 1687,
+    "pos_rate_all": 0.5050397248903119,
+    "pos_rate_train": 0.5050400237177587,
+    "pos_rate_test": 0.5050385299347955
+  },
+  "device": "cuda",
+  "feature_dim": 1280,
+  "missing_features": {
+    "human": 5,
+    "microbe": 2
+  },
+  "data_sha256": "8ee7150b55ebb3431bef265f23684b906a856336728141977b264917d389e6e1",
+  "results": {
+    "degree_pos": {
+      "n": 1687,
+      "pos_rate": 0.5050385299347955,
+      "auroc": {
+        "value": 0.4207008518174918,
+        "lo": 0.39382089434984124,
+        "hi": 0.4474019595294987
+      },
+      "auprc": {
+        "value": 0.47613335242973076,
+        "lo": 0.4481087814784303,
+        "hi": 0.5131410790326423
+      }
+    },
+    "random": {
+      "n": 1687,
+      "pos_rate": 0.5050385299347955,
+      "auroc": {
+        "value": 0.48890247673666754,
+        "lo": 0.46177532363038687,
+        "hi": 0.5158037963260419
+      },
+      "auprc": {
+        "value": 0.5027229135882069,
+        "lo": 0.4702564687157406,
+        "hi": 0.5398502914091096
+      }
+    },
+    "mlp_ablation": {
+      "n": 1687,
+      "pos_rate": 0.5050385299347955,
+      "auroc": {
+        "value": 0.4815130302774732,
+        "lo": 0.4524721520989893,
+        "hi": 0.5106308570438741
+      },
+      "auprc": {
+        "value": 0.5093059209876754,
+        "lo": 0.47915018600184855,
+        "hi": 0.5482379995385018
+      },
+      "val_separability": 0.5465984330897675,
+      "best_epoch": 110
+    },
+    "hgnn": {
+      "n": 1687,
+      "pos_rate": 0.5050385299347955,
+      "auroc": {
+        "value": 0.38854614714233504,
+        "lo": 0.3625670323948376,
+        "hi": 0.4157072438585186
+      },
+      "auprc": {
+        "value": 0.4343408579851764,
+        "lo": 0.40912655121236263,
+        "hi": 0.46252428111695915
+      },
+      "val_separability": 0.6112016055993739,
+      "best_epoch": 40
+    }
+  },
+  "degree_bar": 0.5792991481825083
+}

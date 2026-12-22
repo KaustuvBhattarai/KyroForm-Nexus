@@ -1,9 +1,16 @@
-# How general is Ro60-type commensal mimicry?
+# What can be learned about host–microbe molecular interaction, and what only appears to be
 
-A proteome-scale structural screen testing whether human autoantigens are unusually likely to have
-bacterial structural lookalikes — across the gut microbiome, and across the autoantigen repertoire.
+Two studies of the same question from opposite directions, each reporting a null with the controls
+that make the null readable.
 
-**The answer is no.** This repository reports a null, with the controls that make the null credible.
+| | Question | Answer |
+|---|---|---|
+| **[Structural mimicry screen](#the-question)** | Are human autoantigens unusually likely to have bacterial structural lookalikes? | **No** — risk difference +0.0215, p = 0.62 |
+| **[Link prediction](ppi/RESULTS.md)** | Does a graph neural network predict host–bacterial protein interaction? | **Not beyond a degree artefact** — and nothing generalises to unseen proteins |
+
+Running through both: **a number without its null is not a result.** Every statistic here is
+reported beside the null it was tested against, every positive control could have failed, and every
+claim that had to be withdrawn is kept in place with its date.
 
 ---
 
@@ -102,6 +109,37 @@ placements), and low-complexity sequence composition in the sequence channel.
 autoantigens over compartment-, length- and confidence-matched controls, at the resolution of
 reviewed proteomes, for whole-protein-scale similarity.*
 
+## The second study: link prediction
+
+Full write-up in **[ppi/RESULTS.md](ppi/RESULTS.md)**; the data critique is in
+**[ppi/DATASET_AUDIT.md](ppi/DATASET_AUDIT.md)**.
+
+Mean separability — `max(AUROC, 1−AUROC)` — over five seeds, on 4,259 experimentally supported
+human–bacterial interactions from IntAct with degree-matched negatives:
+
+| Split | degree | random | MLP (no graph) | **HeteroSAGE** |
+|---|---|---|---|---|
+| **edge** | 0.572 | 0.513 | 0.508 | **0.595** |
+| **cold-start** | 0.548 | 0.514 | 0.514 | **0.524** |
+
+Three findings:
+
+1. **ESM-2 features carry no usable signal here.** The no-message-passing ablation sits at chance in
+   both splits. A 650M-parameter protein language model, given both partners' sequences, cannot
+   separate an observed interaction from a degree-matched unobserved one.
+2. **The graph model's edge-split advantage is the degree artefact.** HeteroSAGE beats the degree
+   baseline, but its AUROC is *inverted in the same direction as degree and slightly stronger* — it
+   is a better estimator of degree, not a model of biology.
+3. **Under cold-start it collapses** to 0.524, below the degree baseline, and the inversion
+   disappears. The signal was a property of which proteins had been seen, not of the proteins.
+
+Two things make those readable rather than merely discouraging. **The bar is the degree baseline,
+not 0.5** — degree alone reaches ~0.57 on this data, fixed in writing before any model ran. And
+there is **no experimental ground truth for human/gut-commensal interaction at all**: IntAct returns
+19,171 human/non-human interactions, of which *zero* involve any target gut commensal genus, while
+677,364 predicted ones were readily available. Work in this area is largely evaluating predictions
+against predictions.
+
 ## How it was kept honest
 
 - **The statistic was pre-specified** — `enrich.py` was written, with its thresholds fixed, before the
@@ -142,6 +180,11 @@ trigger.
 | `figures/` | figure generation |
 | `app/` | a web app for exploring the screen |
 | `tests/` | the test suite |
+| `ppi/RESULTS.md` | the link-prediction study |
+| `ppi/DATASET_AUDIT.md` | why its dataset was rebuilt rather than retrained |
+| `ppi/model/` | heterogeneous GraphSAGE and its no-message-passing ablation |
+| `ppi/eval/` | splits, metrics and the baselines a model must beat |
+| `embed/` | ESM-2 embeddings, with the pooling fix and its regression test |
 
 ## Prior work this builds on
 

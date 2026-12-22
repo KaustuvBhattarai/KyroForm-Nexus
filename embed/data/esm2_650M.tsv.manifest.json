@@ -1,0 +1,8 @@
+{
+  "model": "facebook/esm2_t33_650M_UR50D",
+  "device": "cuda",
+  "n_embedded": 4071,
+  "pooling": "mean over residues, padding and special tokens excluded",
+  "max_tokens": 1024,
+  "input_sha256": "e90e33027b0b9d58370d6e8fdd40bb8879017bd18679904befdaa8cd98354005"
+}
