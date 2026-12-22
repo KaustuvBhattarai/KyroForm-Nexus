@@ -25,10 +25,36 @@
   </header>
 
   <!-- ===================== EXPLORER ===================== -->
-  <section class="view" id="view-explorer" role="tabpanel">
-    <div class="grid cols-4" id="headline" style="margin-bottom:var(--sp-4)"></div>
+  <section class="view" id="view-explorer" role="tabpanel" style="padding:0;max-width:none">
 
-    <div class="grid" style="grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:start">
+    <div class="hero">
+      <div class="viewer" id="viewer"></div>
+
+      <div class="hero-float left glass">
+        <div class="readout" id="readout"></div>
+      </div>
+
+      <div class="hero-float right glass">
+        <header><h2 id="hit-title">Bacterial structural hits</h2><span class="label" id="hit-count"></span></header>
+        <div class="scroll">
+          <table class="data" id="hit-table">
+            <thead><tr>
+              <th data-k="t">Target</th><th data-k="org">Organism</th>
+              <th data-k="tm" title="Foldseek alignment TM-score. Approximate: a small minority of values exceed 1.000.">TM</th>
+              <th data-k="e">E-value</th>
+              <th data-k="fid">Ident</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="legend" id="viewer-legend" hidden></div>
+    </div>
+
+    <div class="below">
+      <div class="grid cols-4" id="headline" style="margin-bottom:var(--sp-5)"></div>
+
       <div class="panel">
         <header>
           <h2>Query proteins</h2>
@@ -38,7 +64,7 @@
           <div class="controls">
             <div class="field">
               <label class="label" for="q-search">Search accession or gene</label>
-              <input type="search" id="q-search" placeholder="e.g. RO60, P10155, Bacteroides" autocomplete="off">
+              <input type="search" id="q-search" placeholder="RO60, P10155, histone&hellip;" autocomplete="off">
             </div>
             <div class="field">
               <label class="label" for="q-role">Arm</label>
@@ -58,43 +84,20 @@
           <table class="data" id="q-table">
             <thead><tr>
               <th data-k="gene">Protein</th><th data-k="role">Arm</th>
-              <th data-k="n" title="Total bacterial structural hits for this protein">Hits</th><th data-k="tm" title="Highest TM across ALL of this protein's bacterial hits, not only those listed">Best TM (all)</th><th data-k="gate">Gate</th>
+              <th data-k="n" title="Total bacterial structural hits for this protein">Hits</th>
+              <th data-k="tm" title="Highest TM across ALL of this protein's bacterial hits, not only those listed">Best TM (all)</th>
+              <th data-k="gate">Gate</th>
             </tr></thead>
             <tbody></tbody>
           </table>
         </div>
       </div>
 
-      <div class="grid" style="gap:var(--sp-4)">
-        <div class="panel">
-          <header><h2 id="hit-title">Bacterial structural hits</h2><span class="label" id="hit-count"></span></header>
-          <div class="scroll" style="max-height:300px">
-            <table class="data" id="hit-table">
-              <thead><tr>
-                <th data-k="t">Target</th><th data-k="org">Organism</th>
-                <th data-k="tm" title="Foldseek alignment TM-score. Approximate: a small minority of values exceed 1.000 (see note below).">TM</th><th data-k="e">E-value</th>
-                <th data-k="fid">Ident</th><th data-k="qc">Q-cov</th>
-              </tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-        <div class="panel">
-          <header><h2>Structure</h2><span class="label" id="viewer-label">select a hit</span></header>
-          <div class="body">
-            <div class="viewer" id="viewer">
-              <div class="legend" id="viewer-legend" hidden></div>
-              <div class="hint label" id="viewer-hint">drag to rotate &middot; scroll to zoom</div>
-            </div>
-            <p class="note" id="viewer-note" style="margin:var(--sp-3) 0 0"></p>
-            <p class="caveat"><b>Reading these numbers.</b> TM values are Foldseek&rsquo;s approximate
-            alignment TM-score, not TM-align; about 0.1% of alignments in this screen score just above
-            the theoretical maximum of 1.000 (highest observed: 1.017). They are shown unaltered rather
-            than clipped. The hit table is a ranked excerpt &mdash; the top 15 by E-value plus the top 15
-            from prevalent gut genera &mdash; so the &ldquo;Best TM (all)&rdquo; column can exceed anything listed.</p>
-          </div>
-        </div>
-      </div>
+      <p class="caveat" style="max-width:96ch"><b>Reading these numbers.</b> TM values are Foldseek&rsquo;s
+      approximate alignment TM-score, not TM-align; about 0.1% of alignments in this screen score just
+      above the theoretical maximum of 1.000 (highest observed: 1.017). They are shown unaltered rather
+      than clipped. The hit list is a ranked excerpt &mdash; the top 15 by E-value plus the top 15 from
+      prevalent gut genera &mdash; so &ldquo;Best TM (all)&rdquo; can exceed anything listed.</p>
     </div>
   </section>
 

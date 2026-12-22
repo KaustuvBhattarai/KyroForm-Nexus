@@ -99,7 +99,6 @@ function renderHits() {
       <td class="num">${h.tm.toFixed(3)}</td>
       <td class="num">${fmtE(h.e)}</td>
       <td class="num">${pct(h.fid)}</td>
-      <td class="num">${pct(h.qc)}</td>
     </tr>`).join("");
   $$("#hit-table tbody tr").forEach(tr => { tr.onclick = () => selectHit(tr.dataset.t); });
 }
@@ -122,38 +121,80 @@ function selectHit(t) {
   drawViewer();
 }
 
+/** Five-axis radar of one alignment. Each axis is scaled to [0,1] with its rule stated. */
+function radar(h) {
+  const axes = [
+    ["TM", Math.min(1, h.tm)],
+    ["IDENT", h.fid],
+    ["Q-COV", h.qc],
+    ["T-COV", h.tc],
+    // E-values span 80 orders of magnitude here; log-scale it or the axis is unreadable.
+    ["SIGNIF", Math.max(0, Math.min(1, Math.log10(1 / Math.max(h.e, 1e-60)) / 40))],
+  ];
+  const R = 42, cx = 100, cy = 66, n = axes.length;
+  const pt = (i, r) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    return [cx + Math.cos(a) * R * r, cy + Math.sin(a) * R * r];
+  };
+  const ring = r => axes.map((_, i) => pt(i, r).join(",")).join(" ");
+  const shape = axes.map(([, v], i) => pt(i, Math.max(v, 0.012)).join(",")).join(" ");
+  return `<svg class="radar" width="200" height="134" viewBox="0 0 200 134" role="img"
+    aria-label="Radar of alignment metrics: ${axes.map(([k, v]) => `${k} ${(v * 100).toFixed(0)}%`).join(", ")}">
+    ${[0.25, 0.5, 0.75, 1].map(r => `<polygon class="grid-line" points="${ring(r)}"/>`).join("")}
+    ${axes.map((_, i) => `<line class="axis" x1="${cx}" y1="${cy}" x2="${pt(i, 1)[0]}" y2="${pt(i, 1)[1]}"/>`).join("")}
+    <polygon class="shape" points="${shape}"/>
+    ${axes.map(([, v], i) => { const [x, y] = pt(i, Math.max(v, 0.012)); return `<circle class="dot" cx="${x}" cy="${y}" r="2.1"/>`; }).join("")}
+    ${axes.map(([k], i) => {
+      const [x, y] = pt(i, 1.28);
+      return `<text x="${x}" y="${y}" text-anchor="${x < cx - 6 ? "end" : x > cx + 6 ? "start" : "middle"}" dy="3">${k}</text>`;
+    }).join("")}
+  </svg>`;
+}
+
 async function drawViewer() {
   const q = state.queries.find(x => x.acc === state.q);
   const h = (state.hits[state.q] || []).find(x => x.t === state.hit);
   if (!q) return;
-
-  $("#viewer-label").textContent = h ? `${q.acc} \u00d7 ${h.t}` : q.acc;
   const aln = h && state.aln ? state.aln[`${q.acc}|${h.t}`] : null;
+  const gl = geneLabel(q.gene);
 
-  $("#viewer-note").innerHTML = h
-    ? `<strong>${q.gene}</strong> (${q.acc}) against <strong>${h.org}</strong> ${h.t}.
-       TM <span class="num">${h.tm.toFixed(3)}</span>, E <span class="num">${fmtE(h.e)}</span>,
-       identity <span class="num">${pct(h.fid)}</span>, query coverage <span class="num">${pct(h.qc)}</span>.`
-    : `<strong>${q.gene}</strong> (${q.acc}). No hit selected.`;
+  $("#readout").innerHTML = h ? `
+    <div class="pair"><b>${gl.short}</b> ${q.acc} <span style="color:var(--text-3)">&times;</span> ${h.t}</div>
+    <div class="tm">${h.tm.toFixed(3)}</div>
+    <div class="tmlabel">TM-score &middot; structural similarity</div>
+    ${radar(h)}
+    <div class="metrics">
+      <div><span class="k">E-value</span><span class="v">${fmtE(h.e)}</span></div>
+      <div><span class="k">Identity</span><span class="v">${pct(h.fid)}</span></div>
+      <div><span class="k">Query cov</span><span class="v">${pct(h.qc)}</span></div>
+      <div><span class="k">Target cov</span><span class="v">${pct(h.tc)}</span></div>
+    </div>
+    <div style="margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:1px solid var(--border)">
+      <div class="k label">Organism</div>
+      <div class="note" style="margin-top:4px"><em>${h.org}</em>${h.gut ? ' <span class="chip pass">gut genus</span>' : ""}</div>
+      <div class="note" id="fitline" style="margin-top:10px;color:var(--text-3)"></div>
+    </div>` : `
+    <div class="pair"><b>${gl.short}</b> ${q.acc}</div>
+    <div class="note" style="margin-top:10px">No hit selected.</div>`;
 
   const lg = $("#viewer-legend");
   lg.hidden = !h;
   lg.innerHTML = h
-    ? `<div><i style="background:var(--series-1)"></i>${q.gene} &middot; human</div>
-       <div><i style="background:var(--series-2)"></i>${h.t} &middot; ${h.gen || "bacterial"}</div>`
+    ? `<span><i style="background:var(--series-1)"></i>${gl.short} &middot; human</span>
+       <span><i style="background:var(--series-2)"></i>${h.t} &middot; ${h.gen || "bacterial"}</span>
+       <span style="color:var(--text-3)"><i style="background:var(--text-3)"></i>outside the alignment</span>`
     : "";
 
   try {
     const fit = await viewer.show(q.acc, h ? h.t : null, aln);
-    if (fit) {
-      $("#viewer-note").innerHTML += ` Superposed on <span class="num">${fit.n}</span> aligned
-        residue pairs, C&alpha; RMSD <span class="num">${fit.rmsd.toFixed(2)} &#8491;</span>.`;
-    } else if (h) {
-      $("#viewer-note").innerHTML += ` <span style="color:var(--text-3)">Shown unsuperposed:
-        no stored alignment for this pair.</span>`;
-    }
+    const line = $("#fitline");
+    if (!line) return;
+    if (fit) line.innerHTML = `<span class="num">${fit.n}</span> aligned pairs &middot;
+      C&alpha; RMSD <span class="num">${fit.rmsd.toFixed(2)} &#8491;</span>`;
+    else if (h) line.textContent = "Shown unsuperposed: no stored alignment for this pair.";
   } catch (err) {
-    $("#viewer-note").innerHTML = `<span style="color:var(--critical)">Could not load structure: ${err.message}</span>`;
+    const line = $("#fitline");
+    if (line) line.innerHTML = `<span style="color:var(--critical)">Could not load structure: ${err.message}</span>`;
   }
 }
 

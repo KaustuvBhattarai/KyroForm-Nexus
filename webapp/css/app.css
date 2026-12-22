@@ -54,8 +54,12 @@ body::before {
 
 /* ---- panels ---- */
 .panel {
-  background: var(--surface-2); border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-2) 86%, transparent);
+  border: 1px solid var(--border);
   border-radius: var(--r-lg); overflow: hidden;
+  /* same depth language as the hero's glass, so the views read as one system */
+  box-shadow: 0 14px 38px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.045);
+  backdrop-filter: blur(8px);
 }
 .panel > header {
   display: flex; align-items: center; gap: var(--sp-3);
@@ -74,7 +78,11 @@ body::before {
 @media (max-width: 720px)  { .cols-2, .cols-3, .cols-4 { grid-template-columns: 1fr; } }
 
 /* ---- stat tile ---- */
-.stat { padding: var(--sp-4); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); }
+.stat {
+  padding: var(--sp-4); border: 1px solid var(--border); border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--surface-2) 86%, transparent);
+  box-shadow: 0 10px 28px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.045);
+}
 .stat .v { font: 300 var(--fs-hero)/1 var(--font-mono); letter-spacing: -0.02em; margin: 10px 0 6px; }
 .stat .v.pos { color: var(--series-1); }
 .stat .v.neutral { color: var(--text-1); }
@@ -184,3 +192,121 @@ table.hmtable td.hm.sel { box-shadow: inset 0 0 0 2px var(--text-1) !important; 
 #view-explorer > .grid > .panel:first-child { position: sticky; top: 72px; }
 #view-explorer #q-table { }
 #view-explorer .panel:first-child .scroll { max-height: calc(100vh - 290px); min-height: 320px; }
+
+/* =======================================================================
+   HERO LAYOUT
+   The structure is the subject, so it gets the room. Glass panels float over
+   it rather than sitting beside it in a flat grid.
+   ======================================================================= */
+.hero {
+  position: relative; height: 70vh; min-height: 520px;
+  margin: 0 0 var(--sp-5); border-bottom: 1px solid var(--border);
+  background:
+    radial-gradient(1200px 700px at 50% 42%, rgba(0,184,148,0.13), transparent 58%),
+    radial-gradient(800px 500px at 82% 78%, rgba(152,135,239,0.10), transparent 60%),
+    var(--bg);
+  overflow: hidden;
+}
+/* Bloom: a soft light sitting behind the molecule, never over the data. */
+.hero::after {
+  content: ""; position: absolute; left: 50%; top: 46%; translate: -50% -50%;
+  width: min(760px, 62vw); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(0,184,148,0.18), rgba(0,184,148,0.05) 42%, transparent 68%);
+  filter: blur(42px); z-index: 0;
+}
+.hero .viewer {
+  position: absolute; inset: 0; height: 100%; width: 100%;
+  background: transparent; border-radius: 0; z-index: 1;
+}
+.hero-float { position: absolute; z-index: 3; }
+.hero-float.left  { left: var(--sp-5); top: var(--sp-5); width: 340px;
+                    max-height: calc(100% - 48px); overflow-y: auto; }
+/* bottom stops clear of the legend pill; width fits five columns without clipping */
+.hero-float.right { right: var(--sp-5); top: var(--sp-5); bottom: 76px; width: 486px; display: flex; flex-direction: column; }
+.hero-float.foot  { left: var(--sp-5); bottom: var(--sp-5); max-width: 560px; }
+
+/* glass */
+.glass {
+  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border-strong) 80%, transparent);
+  border-radius: var(--r-lg);
+  backdrop-filter: blur(16px) saturate(130%);
+  box-shadow: 0 18px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.055);
+}
+.glass > header {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: 11px var(--sp-4); border-bottom: 1px solid var(--border);
+  background: none;
+}
+.glass > header h2 { margin: 0; font: 600 var(--fs-sm)/1.3 var(--font-ui); letter-spacing: -0.01em; }
+.glass > header .label { margin-left: auto; }
+.glass .body { padding: var(--sp-4); }
+
+/* the big measurement on the hero card */
+.readout { padding: var(--sp-4); }
+.readout .pair { font: 400 var(--fs-sm)/1.4 var(--font-mono); color: var(--text-2); }
+.readout .pair b { color: var(--text-1); font-weight: 600; }
+.readout .tm {
+  font: 300 40px/1 var(--font-mono); letter-spacing: -0.03em; color: var(--series-1);
+  margin: 10px 0 2px; text-shadow: 0 0 28px rgba(0,184,148,.45);
+}
+.readout .tmlabel { font-size: var(--fs-micro); letter-spacing: .09em; text-transform: uppercase; color: var(--text-3); }
+.metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px var(--sp-3); margin-top: var(--sp-4); }
+.metrics div > span { display: block; }
+.metrics .k { font: 500 var(--fs-micro)/1 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 4px; }
+.metrics .v { font-family: var(--font-mono); font-size: var(--fs-base); color: var(--text-1); }
+
+/* radar */
+.radar { display: block; margin: var(--sp-3) auto 0; }
+.radar .grid-line { stroke: var(--border-strong); fill: none; }
+.radar .axis { stroke: var(--border); }
+.radar .shape { fill: color-mix(in srgb, var(--series-1) 26%, transparent); stroke: var(--series-1); stroke-width: 1.5; }
+.radar .dot { fill: var(--series-1); }
+.radar text { fill: var(--text-3); font-size: 9px; font-family: var(--font-ui); letter-spacing: .06em; }
+
+.hero .legend {
+  position: absolute; left: 50%; translate: -50% 0; bottom: var(--sp-4); z-index: 3;
+  display: flex; gap: var(--sp-4); padding: 9px var(--sp-4);
+  border-radius: 999px; background: color-mix(in srgb, var(--bg) 72%, transparent);
+  border: 1px solid var(--border); backdrop-filter: blur(10px); font-size: var(--fs-sm);
+}
+.hero .legend i { display: inline-block; width: 12px; height: 2px; vertical-align: middle; margin-right: 7px; border-radius: 1px; }
+.hero .hint { position: absolute; left: var(--sp-5); bottom: var(--sp-4); z-index: 3; }
+
+/* the hit list inside the hero */
+.hero-float.right .scroll { flex: 1; max-height: none; }
+.hero-float.right table.data th { background: color-mix(in srgb, var(--surface-2) 92%, transparent); }
+
+/* panels below the hero sit on the page, not in the glass */
+.below { padding: 0 var(--sp-5) var(--sp-6); max-width: 1600px; margin: 0 auto; }
+
+@media (max-width: 1250px) {
+  .hero { height: auto; min-height: 0; padding-bottom: var(--sp-5); }
+  .hero .viewer { position: relative; height: 46vh; }
+  .hero-float { position: relative; inset: auto; width: auto; margin: var(--sp-4) var(--sp-5) 0; }
+  .hero-float.right { height: 360px; }
+}
+
+/* The hero hit list is tight on width: trim the cell padding rather than clip a column. */
+.hero-float.right table.data th,
+.hero-float.right table.data td { padding-left: 9px; padding-right: 9px; max-width: 168px; }
+
+/* Fixed widths so five columns fit the hero panel exactly, with no horizontal scroll. */
+.hero-float.right table.data { table-layout: fixed; width: 100%; }
+.hero-float.right table.data th:nth-child(1), .hero-float.right table.data td:nth-child(1) { width: 92px; }
+.hero-float.right table.data th:nth-child(3), .hero-float.right table.data td:nth-child(3) { width: 54px; }
+.hero-float.right table.data th:nth-child(4), .hero-float.right table.data td:nth-child(4) { width: 76px; }
+.hero-float.right table.data th:nth-child(5), .hero-float.right table.data td:nth-child(5) { width: 50px; }
+.hero-float.right table.data td:nth-child(2) { max-width: 0; }  /* fixed layout: let it take the remainder */
+.hero-float.right .scroll { overflow-x: hidden; }
+
+/* Non-hero views get a softer version of the same ambient light. */
+#view-controls, #view-robustness, #view-audit { position: relative; }
+#view-controls::before, #view-robustness::before, #view-audit::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 420px; z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(760px 340px at 24% 0%, rgba(0,184,148,0.09), transparent 62%),
+              radial-gradient(640px 300px at 88% 10%, rgba(152,135,239,0.07), transparent 64%);
+}
+
+body { overflow-x: hidden; }  /* belt and braces: no decorative layer may create a scrollbar */
